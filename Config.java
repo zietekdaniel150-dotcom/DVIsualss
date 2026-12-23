@@ -20,7 +20,17 @@ public final class Config {
     public static final boolean[] on = new boolean[N];
     public static final int[] mode = new int[N];
     public static final int[] color = new int[N];
-    public static int size = 4;
+    public static final int[] sz = new int[N], speed = new int[N], alpha = new int[N];
+
+    static {
+        java.util.Arrays.fill(sz, 4);
+        java.util.Arrays.fill(speed, 5);
+        java.util.Arrays.fill(alpha, 100);
+        for (int i = FPS; i < N; i++) {
+            color[i] = 1;
+            alpha[i] = 60;
+        }
+    }
     public static final int[] hx = {8, 8, 8, 8, 8, 120}, hy = {8, 24, 40, 70, 160, 8};
     public static final float[] hs = {1, 1, 1, 1, 1, 1};
 
@@ -29,11 +39,15 @@ public final class Config {
     }
 
     public static int color(int i) {
-        return paint(color[i]);
+        return paint(color[i], speed[i]);
     }
 
-    public static int paint(int c) {
-        long t = System.currentTimeMillis();
+    public static int argb(int i) {
+        return (alpha[i] * 255 / 100) << 24 | color(i) & 0xFFFFFF;
+    }
+
+    public static int paint(int c, int rate) {
+        long t = System.currentTimeMillis() * rate / 5;
         if (c < COLORS.length) return COLORS[c];
         if (c == COLORS.length) return java.awt.Color.HSBtoRGB((t % 3000) / 3000f, 0.8f, 1f);
         int[] w = {0xFF3388FF, 0xFFFF4444, 0xFFFFDD33};
@@ -51,6 +65,10 @@ public final class Config {
         return FabricLoader.getInstance().getConfigDir().resolve("dxvisuals.properties");
     }
 
+    public static int clamp(int v, int min, int max) {
+        return Math.max(min, Math.min(max, v));
+    }
+
     public static void load() {
         try (InputStream in = Files.newInputStream(file())) {
             Properties p = new Properties();
@@ -58,14 +76,18 @@ public final class Config {
             for (int i = 0; i < N; i++) {
                 on[i] = Boolean.parseBoolean(p.getProperty("on" + i, "false"));
                 mode[i] = Math.floorMod(Integer.parseInt(p.getProperty("mode" + i, "0")), MODES[i].length);
-                color[i] = Math.floorMod(Integer.parseInt(p.getProperty("color" + i, "0")), COLOR_NAMES.length);
+                color[i] = Math.floorMod(Integer.parseInt(p.getProperty("color" + i, "" + color[i])), COLOR_NAMES.length);
             }
             for (int i = 0; i < 6; i++) {
                 hx[i] = Integer.parseInt(p.getProperty("hx" + i, "" + hx[i]));
                 hy[i] = Integer.parseInt(p.getProperty("hy" + i, "" + hy[i]));
                 hs[i] = Float.parseFloat(p.getProperty("hs" + i, "1"));
             }
-            size = Math.max(2, Math.min(10, Integer.parseInt(p.getProperty("size", "4"))));
+            for (int i = 0; i < N; i++) {
+                sz[i] = clamp(Integer.parseInt(p.getProperty("sz" + i, "" + sz[i])), 1, 10);
+                speed[i] = clamp(Integer.parseInt(p.getProperty("speed" + i, "" + speed[i])), 1, 10);
+                alpha[i] = clamp(Integer.parseInt(p.getProperty("alpha" + i, "" + alpha[i])), 10, 100);
+            }
         } catch (IOException | NumberFormatException ignored) {
         }
     }
@@ -82,7 +104,11 @@ public final class Config {
             p.setProperty("hy" + i, "" + hy[i]);
             p.setProperty("hs" + i, "" + hs[i]);
         }
-        p.setProperty("size", String.valueOf(size));
+        for (int i = 0; i < N; i++) {
+            p.setProperty("sz" + i, "" + sz[i]);
+            p.setProperty("speed" + i, "" + speed[i]);
+            p.setProperty("alpha" + i, "" + alpha[i]);
+        }
         try (OutputStream out = Files.newOutputStream(file())) {
             p.store(out, "dxvisuals");
         } catch (IOException ignored) {

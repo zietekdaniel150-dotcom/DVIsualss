@@ -12,6 +12,7 @@ public final class Hud {
     public static final int[] W = {68, 82, 110, 56, 150, 140}, H = {14, 14, 14, 82, 14, 34};
     private static final ArrayDeque<Long> left = new ArrayDeque<>(), right = new ArrayDeque<>();
     private static boolean wasL, wasR;
+    private static int tint = 0xFFFFFFFF;
     private static PlayerEntity target;
     private static long targetTime;
 
@@ -39,7 +40,8 @@ public final class Hud {
             c.getMatrices().pushMatrix();
             c.getMatrices().translate((float) Config.hx[i], (float) Config.hy[i]);
             c.getMatrices().scale(Config.hs[i], Config.hs[i]);
-            c.fill(0, 0, W[i], H[i], 0x90101014);
+            c.fill(0, 0, W[i], H[i], (Config.alpha[i + 6] * 255 / 100) << 24 | 0x101014);
+            tint = Config.color(i + 6);
             switch (i) {
                 case 0 -> text(c, mc, "FPS: " + mc.getCurrentFps(), 4, 3);
                 case 1 -> {
@@ -76,6 +78,6 @@ public final class Hud {
     }
 
     private static void text(DrawContext c, MinecraftClient mc, String s, int x, int y) {
-        c.drawTextWithShadow(mc.textRenderer, Config.bold(s), x, y, 0xFFFFFFFF);
+        c.drawTextWithShadow(mc.textRenderer, Config.bold(s), x, y, tint);
     }
 }

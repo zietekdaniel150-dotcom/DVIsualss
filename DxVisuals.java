@@ -42,8 +42,8 @@ public class DxVisuals implements ClientModInitializer {
     }
 
     static void drawCrosshair(DrawContext c, int x, int y) {
-        int color = Config.color(Config.CROSS);
-        int s = Config.size;
+        int color = Config.argb(Config.CROSS);
+        int s = Config.sz[Config.CROSS] + 1;
         var mc = net.minecraft.client.MinecraftClient.getInstance();
         int t = mc.targetedEntity != null ? 3 : 1;
         int h = t / 2;

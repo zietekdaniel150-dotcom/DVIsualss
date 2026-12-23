@@ -51,9 +51,9 @@ public final class Effects {
         lastX = px;
         lastZ = pz;
         if (Config.on[Config.TRAIL] && moved) {
-            ParticleEffect dust = new DustParticleEffect(Config.color(Config.TRAIL) & 0xFFFFFF, 0.8f);
+            ParticleEffect dust = new DustParticleEffect(Config.color(Config.TRAIL) & 0xFFFFFF, Config.sz[Config.TRAIL] * 0.2f);
             double yaw = Math.toRadians(client.player.getYaw());
-            double wave = Math.sin(ticks * 0.6) * 0.35;
+            double wave = Math.sin(ticks * 0.12 * Config.speed[Config.TRAIL]) * 0.35;
             double wx = px + Math.cos(yaw) * wave, wz = pz + Math.sin(yaw) * wave;
             add(client, dust, wx, py + 0.15, wz);
             add(client, dust, wx, py + client.player.getHeight(), wz);
@@ -66,7 +66,7 @@ public final class Effects {
     }
 
     private static void outline(MinecraftClient client, BlockPos pos) {
-        ParticleEffect dust = new DustParticleEffect(Config.color(Config.OUTLINE) & 0xFFFFFF, 0.3f);
+        ParticleEffect dust = new DustParticleEffect(Config.color(Config.OUTLINE) & 0xFFFFFF, Config.sz[Config.OUTLINE] * 0.08f);
         for (int i = 0; i <= 4; i++) {
             double t = i / 4.0;
             for (int a = 0; a <= 1; a++) {
