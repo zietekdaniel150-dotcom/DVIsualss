@@ -15,7 +15,7 @@ public class MenuScreen extends Screen {
     private static final Identifier LOGO = Identifier.of("dxvisuals", "logo.png");
     private static final int WHITE = 0xFFFFFFFF, W = 100, H = 56, GAP = 6, GOLD = 0xFFFFC83D;
     private static final String[] CATS = {"Walka i postac", "Swiat", "HUD"};
-    private static final int[][] IN_CAT = {{3}, {0, 1, 4, 5}, {2, 6, 7, 8, 9, 10, 11}};
+    private static final int[][] IN_CAT = {{3, 12, 13, 14, 15, 16, 17}, {0, 1, 4, 5}, {2, 6, 7, 8, 9, 10, 11}};
     private static int cat = 0;
     private int panel = -1;
     private TextFieldWidget search;
@@ -63,15 +63,20 @@ public class MenuScreen extends Screen {
     private int cardX(int n) { return left() + 90 + (n % 3) * (W + GAP); }
     private int cardY(int n) { return top() + (n / 3) * (H + GAP); }
 
-    private static boolean modes(int i) { return i < 6 && i != Config.BRIGHT && i != Config.OUTLINE && i != Config.TRAIL; }
+    private static boolean hud(int i) { return i >= Config.FPS && i <= Config.PLAYER; }
+
+    private static boolean modes(int i) {
+        return i == Config.CROSS || i == Config.TRAIL || i == Config.WEATHER || i == Config.TIME || i == Config.HAND;
+    }
 
     private static List<String> rows(int i) {
+        if (i == Config.HAND) return List.of("Rozmiar", "Poz. X", "Poz. Y", "Szybkosc");
         List<String> r = new ArrayList<>();
         if (i == Config.OUTLINE || i == Config.CROSS || i == Config.TRAIL || i >= Config.FPS) {
             r.add("Kolor");
             r.add("Rozmiar");
-            if (i == Config.CROSS || i >= Config.FPS) r.add("Krycie");
-            if (i == Config.TRAIL || Config.color[i] >= Config.COLORS.length) r.add("Szybkosc");
+            if (i == Config.CROSS || hud(i)) r.add("Krycie");
+            if (i == Config.TRAIL || i == Config.JUMP || Config.color[i] >= Config.COLORS.length) r.add("Szybkosc");
         }
         return r;
     }
@@ -79,8 +84,10 @@ public class MenuScreen extends Screen {
     private static String value(int i, String row) {
         return switch (row) {
             case "Kolor" -> Config.COLOR_NAMES[Config.color[i]];
-            case "Rozmiar" -> i >= Config.FPS ? Math.round(Config.hs[i - 6] * 100) + "%" : "" + Config.sz[i];
+            case "Rozmiar" -> hud(i) ? Math.round(Config.hs[i - 6] * 100) + "%" : "" + Config.sz[i];
             case "Krycie" -> Config.alpha[i] + "%";
+            case "Poz. X" -> "" + Config.handX;
+            case "Poz. Y" -> "" + Config.handY;
             default -> "" + Config.speed[i];
         };
     }
@@ -89,10 +96,12 @@ public class MenuScreen extends Screen {
         switch (row) {
             case "Kolor" -> Config.color[i] = Math.floorMod(Config.color[i] + d, Config.COLOR_NAMES.length);
             case "Rozmiar" -> {
-                if (i >= Config.FPS) Config.hs[i - 6] = Math.max(0.5f, Math.min(2.5f, Config.hs[i - 6] + d * 0.1f));
+                if (hud(i)) Config.hs[i - 6] = Math.max(0.5f, Math.min(2.5f, Config.hs[i - 6] + d * 0.1f));
                 else Config.sz[i] = Config.clamp(Config.sz[i] + d, 1, 10);
             }
             case "Krycie" -> Config.alpha[i] = Config.clamp(Config.alpha[i] + d * 10, 10, 100);
+            case "Poz. X" -> Config.handX = Config.clamp(Config.handX + d, -10, 10);
+            case "Poz. Y" -> Config.handY = Config.clamp(Config.handY + d, -10, 10);
             default -> Config.speed[i] = Config.clamp(Config.speed[i] + d, 1, 10);
         }
     }

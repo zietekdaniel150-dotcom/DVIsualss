@@ -51,12 +51,21 @@ public final class Effects {
         lastX = px;
         lastZ = pz;
         if (Config.on[Config.TRAIL] && moved) {
+            int style = Config.mode[Config.TRAIL];
             ParticleEffect dust = new DustParticleEffect(Config.color(Config.TRAIL) & 0xFFFFFF, Config.sz[Config.TRAIL] * 0.2f);
             double yaw = Math.toRadians(client.player.getYaw());
-            double wave = Math.sin(ticks * 0.12 * Config.speed[Config.TRAIL]) * 0.35;
+            double wave = style == 0 ? Math.sin(ticks * 0.12 * Config.speed[Config.TRAIL]) * 0.35 : 0;
             double wx = px + Math.cos(yaw) * wave, wz = pz + Math.sin(yaw) * wave;
-            add(client, dust, wx, py + 0.15, wz);
-            add(client, dust, wx, py + client.player.getHeight(), wz);
+            if (style <= 1) {
+                add(client, dust, wx, py + 0.15, wz);
+                add(client, dust, wx, py + client.player.getHeight(), wz);
+            } else if (style == 2) {
+                add(client, ParticleTypes.END_ROD, px, py + 0.2, pz);
+            } else if (style == 3) {
+                add(client, ParticleTypes.FLAME, px, py + 0.1, pz);
+            } else if (ticks % 5 == 0) {
+                add(client, ParticleTypes.HEART, px, py + 0.5, pz);
+            }
         }
 
         if (Config.on[Config.OUTLINE] && ticks % 4 == 0

@@ -17,6 +17,7 @@ public class DxVisuals implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
+        Combat.register();
 
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.dxvisuals.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_CONTROL,
@@ -27,6 +28,7 @@ public class DxVisuals implements ClientModInitializer {
                 if (client.currentScreen == null) client.setScreen(new MenuScreen());
             }
             Effects.tick(client);
+            Combat.tick(client);
         });
 
         HudElementRegistry.addLast(Identifier.of("dxvisuals", "hud"), (context, tickCounter) -> Hud.render(context, false));

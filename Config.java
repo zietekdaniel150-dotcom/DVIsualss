@@ -6,13 +6,16 @@ import java.nio.file.*;
 import java.util.Properties;
 
 public final class Config {
-    public static final int BRIGHT = 0, OUTLINE = 1, CROSS = 2, TRAIL = 3, WEATHER = 4, TIME = 5, FPS = 6, PING = 7, CPS = 8, ARMOR = 9, SERVER = 10, PLAYER = 11, N = 12;
-    public static final String[] TITLES = {"Fullbright", "Obrys bloku", "Celownik", "Trails", "Pogoda", "Czas", "FPS", "Ping", "CPS", "Zbroja", "Adres serwera", "Gracz"};
+    public static final int BRIGHT = 0, OUTLINE = 1, CROSS = 2, TRAIL = 3, WEATHER = 4, TIME = 5, FPS = 6, PING = 7, CPS = 8, ARMOR = 9, SERVER = 10, PLAYER = 11, JUMP = 12, HAT = 13, HITP = 14, MARK = 15, TOTEM = 16, HAND = 17, N = 18;
+    public static int handX, handY;
+    public static final String[] TITLES = {"Fullbright", "Obrys bloku", "Celownik", "Trails", "Pogoda", "Czas", "FPS", "Ping", "CPS", "Zbroja", "Adres serwera", "Gracz",
+        "Jump Circles", "China Hat", "Hit Particles", "Znacznik", "Efekt totemu", "Viewmodel"};
     public static final String[][] MODES = {
         {"Jasno"}, {"Kropki"}, {"Krzyzyk", "Kropka", "Kwadrat", "X"},
-        {"Trails"},
+        {"Fala", "Linia", "Iskry", "Ogien", "Serca"},
         {"Czysto", "Deszcz", "Snieg"}, {"Rano", "Poludnie", "Zachod", "Noc"},
-        {"HUD"}, {"HUD"}, {"HUD"}, {"HUD"}, {"HUD"}, {"HUD"}};
+        {"HUD"}, {"HUD"}, {"HUD"}, {"HUD"}, {"HUD"}, {"HUD"},
+        {"-"}, {"-"}, {"-"}, {"-"}, {"-"}, {"Zwykly", "Obrot"}};
     public static final long[] TIMES = {0, 6000, 12500, 18000};
     public static final String[] COLOR_NAMES = {"Zloty", "Bialy", "Czerwony", "Zielony", "Niebieski", "Rozowy", "Rainbow", "Wodny"};
     public static final int[] COLORS = {0xFFFFC83D, 0xFFFFFFFF, 0xFFFF4444, 0xFF44FF66, 0xFF44AAFF, 0xFFFF66CC};
@@ -26,7 +29,7 @@ public final class Config {
         java.util.Arrays.fill(sz, 4);
         java.util.Arrays.fill(speed, 5);
         java.util.Arrays.fill(alpha, 100);
-        for (int i = FPS; i < N; i++) {
+        for (int i = FPS; i <= PLAYER; i++) {
             color[i] = 1;
             alpha[i] = 60;
         }
@@ -88,6 +91,8 @@ public final class Config {
                 speed[i] = clamp(Integer.parseInt(p.getProperty("speed" + i, "" + speed[i])), 1, 10);
                 alpha[i] = clamp(Integer.parseInt(p.getProperty("alpha" + i, "" + alpha[i])), 10, 100);
             }
+            handX = clamp(Integer.parseInt(p.getProperty("handX", "0")), -10, 10);
+            handY = clamp(Integer.parseInt(p.getProperty("handY", "0")), -10, 10);
         } catch (IOException | NumberFormatException ignored) {
         }
     }
@@ -109,6 +114,8 @@ public final class Config {
             p.setProperty("speed" + i, "" + speed[i]);
             p.setProperty("alpha" + i, "" + alpha[i]);
         }
+        p.setProperty("handX", "" + handX);
+        p.setProperty("handY", "" + handY);
         try (OutputStream out = Files.newOutputStream(file())) {
             p.store(out, "dxvisuals");
         } catch (IOException ignored) {
