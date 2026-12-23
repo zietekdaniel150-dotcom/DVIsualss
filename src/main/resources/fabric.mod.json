@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "dxvisuals",
+  "version": "1.0.0",
+  "name": "dxvisuals",
+  "description": "Menu (prawy Ctrl) i wlasny celownik.",
+  "environment": "client",
+  "entrypoints": { "client": ["dx.visuals.DxVisuals"] },
+  "depends": { "fabricloader": ">=0.18.1", "minecraft": "1.21.11", "fabric-api": "*", "java": ">=21" }
+}
