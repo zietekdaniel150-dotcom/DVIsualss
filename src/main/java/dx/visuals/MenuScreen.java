@@ -3,6 +3,7 @@ package dx.visuals;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 
 public class MenuScreen extends Screen {
@@ -72,6 +73,15 @@ public class MenuScreen extends Screen {
             return true;
         }
         return super.mouseClicked(click, doubled);
+    }
+
+    @Override
+    public boolean keyPressed(KeyInput input) {
+        if (DxVisuals.menuKey.matchesKey(input)) {
+            close();
+            return true;
+        }
+        return super.keyPressed(input);
     }
 
     @Override
