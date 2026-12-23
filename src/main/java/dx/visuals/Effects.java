@@ -51,14 +51,12 @@ public final class Effects {
         lastX = px;
         lastZ = pz;
         if (Config.on[Config.TRAIL] && moved) {
-            ParticleEffect effect = switch (Config.mode[Config.TRAIL]) {
-                case 1 -> ParticleTypes.SPLASH;
-                case 2 -> ParticleTypes.FLAME;
-                case 3 -> ParticleTypes.HEART;
-                case 4 -> ParticleTypes.END_ROD;
-                default -> new DustParticleEffect(Config.COLORS[Config.color[Config.TRAIL]] & 0xFFFFFF, 1f);
-            };
-            if (Config.mode[Config.TRAIL] != 3 || ticks % 5 == 0) add(client, effect, px, py + 0.1, pz);
+            ParticleEffect dust = new DustParticleEffect(Config.color(Config.TRAIL) & 0xFFFFFF, 0.8f);
+            double yaw = Math.toRadians(client.player.getYaw());
+            double wave = Math.sin(ticks * 0.6) * 0.35;
+            double wx = px + Math.cos(yaw) * wave, wz = pz + Math.sin(yaw) * wave;
+            add(client, dust, wx, py + 0.15, wz);
+            add(client, dust, wx, py + client.player.getHeight(), wz);
         }
 
         if (Config.on[Config.OUTLINE] && ticks % 4 == 0
@@ -68,7 +66,7 @@ public final class Effects {
     }
 
     private static void outline(MinecraftClient client, BlockPos pos) {
-        ParticleEffect dust = new DustParticleEffect(Config.COLORS[Config.color[Config.OUTLINE]] & 0xFFFFFF, 0.3f);
+        ParticleEffect dust = new DustParticleEffect(Config.color(Config.OUTLINE) & 0xFFFFFF, 0.3f);
         for (int i = 0; i <= 4; i++) {
             double t = i / 4.0;
             for (int a = 0; a <= 1; a++) {
