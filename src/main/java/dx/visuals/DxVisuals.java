@@ -21,11 +21,12 @@ public class DxVisuals implements ClientModInitializer {
                 else if (client.currentScreen instanceof MenuScreen) client.setScreen(null);
             }
             wasDown = down;
+            Effects.tick(client);
         });
 
         HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> (context, tickCounter) -> {
             var client = net.minecraft.client.MinecraftClient.getInstance();
-            if (Config.style == 0) {
+            if (!Config.on[Config.CROSS]) {
                 original.render(context, tickCounter);
             } else if (client.options.getPerspective().isFirstPerson()) {
                 drawCrosshair(context, context.getScaledWindowWidth() / 2, context.getScaledWindowHeight() / 2);
@@ -34,15 +35,21 @@ public class DxVisuals implements ClientModInitializer {
     }
 
     static void drawCrosshair(DrawContext c, int x, int y) {
-        int color = Config.COLORS[Config.color];
+        int color = Config.COLORS[Config.color[Config.CROSS]];
         int s = Config.size;
-        switch (Config.style) {
-            case 2 -> c.fill(x - s / 2, y - s / 2, x - s / 2 + s, y - s / 2 + s, color);
-            case 3 -> {
+        switch (Config.mode[Config.CROSS]) {
+            case 1 -> c.fill(x - s / 2, y - s / 2, x - s / 2 + s, y - s / 2 + s, color);
+            case 2 -> {
                 c.fill(x - s, y - s, x + s + 1, y - s + 1, color);
                 c.fill(x - s, y + s, x + s + 1, y + s + 1, color);
                 c.fill(x - s, y - s, x - s + 1, y + s + 1, color);
                 c.fill(x + s, y - s, x + s + 1, y + s + 1, color);
+            }
+            case 3 -> {
+                for (int i = -s; i <= s; i++) {
+                    c.fill(x + i, y + i, x + i + 1, y + i + 1, color);
+                    c.fill(x + i, y - i, x + i + 1, y - i + 1, color);
+                }
             }
             default -> {
                 c.fill(x - s, y, x + s + 1, y + 1, color);

@@ -1,8 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "dxvisuals",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "dxvisuals",
+  "icon": "assets/dxvisuals/icon.png",
   "description": "Menu (prawy Ctrl) i wlasny celownik.",
   "environment": "client",
   "entrypoints": { "client": ["dx.visuals.DxVisuals"] },
