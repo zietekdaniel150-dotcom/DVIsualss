@@ -1,8 +1,8 @@
 plugins { id 'fabric-loom' version '1.14-SNAPSHOT' }
 
-version = '3.1.0'
+version = '3.2.0'
 group = 'dx.visuals'
-base { archivesName = 'dxvisuals' }
+base { archivesName = 'DVisuals' }
 
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.11'

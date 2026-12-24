@@ -23,7 +23,7 @@ public class MenuScreen extends Screen {
     private int list = -1, listX, listY;
 
     public MenuScreen() {
-        super(Text.literal("dxvisuals"));
+        super(Text.literal("DVisuals"));
     }
 
     private int left() { return width / 2 - (90 + 3 * W + 2 * GAP) / 2; }
@@ -119,7 +119,7 @@ public class MenuScreen extends Screen {
         super.render(c, mouseX, mouseY, delta);
         int l = left(), t = top();
         c.drawTexture(RenderPipelines.GUI_TEXTURED, LOGO, l, t - 24, 0, 0, 20, 20, 20, 20);
-        c.drawTextWithShadow(textRenderer, Config.bold("dxvisuals"), width - textRenderer.getWidth(Config.bold("dxvisuals")) - 8, 8, GOLD);
+        c.drawTextWithShadow(textRenderer, Config.bold("DVisuals"), width - textRenderer.getWidth(Config.bold("DVisuals")) - 8, 8, GOLD);
         button(c, l + 280, t - 21, 40, "Edit");
         button(c, l + 326, t - 21, 18, "X");
         for (int k = 0; k < CATS.length; k++) {
