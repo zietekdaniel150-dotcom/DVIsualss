@@ -6,6 +6,8 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.input.KeyInput;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import java.util.ArrayList;
@@ -31,7 +33,7 @@ public class MenuScreen extends Screen {
 
     @Override
     protected void init() {
-        search = new TextFieldWidget(textRenderer, left() + 120, top() - 22, 150, 16, Text.literal("Szukaj"));
+        search = new TextFieldWidget(textRenderer, left() + 185, top() - 22, 88, 16, Text.literal("Szukaj"));
         search.setPlaceholder(Text.literal("Szukaj..."));
         search.setText(query);
         search.setChangedListener(s -> { query = s; list = -1; panel = -1; });
@@ -56,8 +58,9 @@ public class MenuScreen extends Screen {
     }
 
     private void button(DrawContext c, int x, int y, int w, String s) {
-        round(c, x, y, w, 14, WHITE);
-        c.drawText(textRenderer, Config.bold(s), x + (w - textRenderer.getWidth(Config.bold(s))) / 2, y + 3, 0xFF111111, false);
+        round(c, x, y, w, 14, 0xFF3A3A42);
+        round(c, x + 1, y + 1, w - 2, 12, 0xFF1E1E24);
+        c.drawText(textRenderer, Config.bold(s), x + (w - textRenderer.getWidth(Config.bold(s))) / 2, y + 3, WHITE, false);
     }
 
     private int cardX(int n) { return left() + 90 + (n % 3) * (W + GAP); }
@@ -116,29 +119,38 @@ public class MenuScreen extends Screen {
 
     @Override
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
-        super.render(c, mouseX, mouseY, delta);
         int l = left(), t = top();
+        int winW = 90 + 3 * W + 2 * GAP + 16, winH = 3 * H + 2 * GAP + 40;
+        round(c, l - 9, t - 31, winW + 2, winH + 2, 0xFF33333B);
+        round(c, l - 8, t - 30, winW, winH, 0xFA141418);
+        c.fill(l - 8, t - 3, l - 8 + winW, t - 2, 0xFF2A2A31);
+        c.fill(l + 85, t - 2, l + 86, t - 30 + winH, 0xFF2A2A31);
+        c.drawTextWithShadow(textRenderer, Config.bold(query.isEmpty() ? CATS[cat] : "Szukaj"), l + 92, t - 13, GOLD);
         c.drawTexture(RenderPipelines.GUI_TEXTURED, LOGO, l, t - 24, 0, 0, 20, 20, 20, 20);
         c.drawTextWithShadow(textRenderer, Config.bold("DVisuals"), width - textRenderer.getWidth(Config.bold("DVisuals")) - 8, 8, GOLD);
         button(c, l + 280, t - 21, 40, "Edit");
         button(c, l + 326, t - 21, 18, "X");
         for (int k = 0; k < CATS.length; k++) {
             boolean sel = k == cat && query.isEmpty();
-            round(c, l, t + k * 22, 84, 18, sel ? GOLD : 0xD0202024);
-            c.drawText(textRenderer, Config.bold(CATS[k]), l + 4, t + k * 22 + 5, sel ? 0xFF111111 : WHITE, false);
+            if (sel) {
+                round(c, l + 26, t + k * 22, 32, 20, GOLD);
+                round(c, l + 27, t + k * 22 + 1, 30, 18, 0xFF2A2418);
+            }
+            c.drawItem(new ItemStack(k == 0 ? Items.DIAMOND_SWORD : k == 1 ? Items.GRASS_BLOCK : Items.PAINTING), l + 34, t + k * 22 + 2);
         }
         List<Integer> ids = shown();
         for (int n = 0; n < ids.size(); n++) {
             int i = ids.get(n), x = cardX(n), y = cardY(n);
             boolean on = Config.on[i];
-            round(c, x, y, W, H, on ? GOLD : 0x60FFFFFF);
-            round(c, x + 1, y + 1, W - 2, H - 2, 0xF0151518);
+            round(c, x, y, W, H, on ? GOLD : 0xFF2E2E36);
+            round(c, x + 1, y + 1, W - 2, H - 2, 0xFF1A1A20);
             c.drawTextWithShadow(textRenderer, Config.bold(Config.TITLES[i]), x + 6, y + 8, on ? GOLD : WHITE);
             round(c, x + W - 22, y + 22, 16, 9, on ? GOLD : 0xFF555555);
             round(c, x + W - (on ? 13 : 21), y + 23, 7, 7, WHITE);
             if (modes(i)) button(c, x + 6, y + 36, 56, Config.MODES[i][Config.mode[i]]);
             if (!rows(i).isEmpty()) button(c, x + W - 26, y + 36, 20, "...");
         }
+        super.render(c, mouseX, mouseY, delta);
         if (panel >= 0) {
             c.createNewRootLayer();
             List<String> r = rows(panel);
